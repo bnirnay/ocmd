@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OC Trip 🌊</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --turq: #00d4c8;
+  --coral: #ff6b6b;
+  --sand: #f4d03f;
+  --ocean: #0a1628;
+  --glass: rgba(255,255,255,0.08);
+  --glass-border: rgba(255,255,255,0.15);
+  --glass-strong: rgba(255,255,255,0.13);
+  --text: #f0f4ff;
+  --muted: rgba(240,244,255,0.55);
+  --blur: blur(18px);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--ocean);color:var(--text);overflow:hidden;}
+body{display:flex;flex-direction:column;}
+
+/* animated bg */
+.bg{position:fixed;inset:0;z-index:0;background:linear-gradient(135deg,#0a1628 0%,#0d2240 40%,#0a2e35 70%,#1a0a20 100%);}
+.bg::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 20% 80%,rgba(0,212,200,0.12) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 80% 20%,rgba(255,107,107,0.1) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 50% 50%,rgba(244,208,63,0.05) 0%,transparent 70%);}
+.wave{position:absolute;bottom:0;left:0;width:200%;height:120px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120'%3E%3Cpath fill='rgba(0,212,200,0.06)' d='M0,60 C360,120 720,0 1080,60 C1260,90 1350,30 1440,60 L1440,120 L0,120 Z'/%3E%3C/svg%3E") repeat-x bottom;animation:wave 8s linear infinite;}
+.wave2{position:absolute;bottom:0;left:0;width:200%;height:80px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80'%3E%3Cpath fill='rgba(255,107,107,0.04)' d='M0,40 C480,80 960,0 1440,40 L1440,80 L0,80 Z'/%3E%3C/svg%3E") repeat-x bottom;animation:wave 12s linear infinite reverse;}
+@keyframes wave{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+
+/* layout */
+.app{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh;}
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 0 80px 0;scrollbar-width:thin;scrollbar-color:rgba(0,212,200,0.3) transparent;}
+.content::-webkit-scrollbar{width:3px;}
+.content::-webkit-scrollbar-track{background:transparent;}
+.content::-webkit-scrollbar-thumb{background:rgba(0,212,200,0.3);border-radius:2px;}
+
+/* glass card */
+.glass{background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--glass-border);border-radius:20px;}
+.glass-strong{background:var(--glass-strong);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--glass-border);border-radius:20px;}
+
+/* tabs / pages */
+.page{display:none;padding:16px;}
+.page.active{display:block;}
+
+/* bottom nav */
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(10,22,40,0.85);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top:1px solid var(--glass-border);display:flex;align-items:stretch;height:72px;padding:0 4px;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:9px;font-weight:500;letter-spacing:0.03em;transition:all 0.2s;padding:8px 2px;border-radius:12px;margin:6px 2px;}
+.nav-btn.active{color:var(--turq);}
+.nav-btn svg{width:18px;height:18px;transition:all 0.2s;}
+.nav-btn.active svg{filter:drop-shadow(0 0 6px rgba(0,212,200,0.6));}
+.nav-dot{width:4px;height:4px;border-radius:50%;background:var(--turq);opacity:0;transition:opacity 0.2s;margin-top:1px;}
+.nav-btn.active .nav-dot{opacity:1;}
+
+/* HOME PAGE */
+.home-header{padding:20px 16px 12px;display:flex;align-items:center;justify-content:space-between;}
+.home-title{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;background:linear-gradient(135deg,var(--turq),var(--sand));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.home-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+.emoji-float{font-size:28px;animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+
+/* weather card */
+.weather-card{margin:0 16px 16px;padding:20px;position:relative;overflow:hidden;}
+.weather-card::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(0,212,200,0.15),transparent 70%);}
+.weather-now{display:flex;align-items:center;justify-content:space-between;}
+.weather-temp{font-family:'Syne',sans-serif;font-size:52px;font-weight:700;line-height:1;background:linear-gradient(135deg,#fff,var(--turq));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.weather-icon{font-size:48px;filter:drop-shadow(0 4px 12px rgba(0,212,200,0.3));}
+.weather-desc{font-size:13px;color:var(--muted);margin-top:4px;text-transform:capitalize;}
+.weather-loc{font-size:11px;color:var(--turq);margin-top:2px;display:flex;align-items:center;gap:4px;}
+.weather-divider{height:1px;background:var(--glass-border);margin:16px 0;}
+.weather-rest-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px;}
+.weather-hourly{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
+.weather-hourly::-webkit-scrollbar{display:none;}
+.hour-card{flex:0 0 56px;text-align:center;padding:10px 6px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);}
+.hour-time{font-size:10px;color:var(--muted);}
+.hour-icon{font-size:18px;margin:4px 0;}
+.hour-temp{font-size:12px;font-weight:500;}
+.weather-loading{text-align:center;padding:20px;color:var(--muted);font-size:13px;}
+
+/* quick btns */
+.quick-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;padding:0 16px;margin-bottom:10px;}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px;margin-bottom:20px;}
+.quick-btn{padding:18px 16px;border-radius:18px;border:none;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:flex-start;transition:all 0.2s;position:relative;overflow:hidden;}
+.quick-btn:active{transform:scale(0.97);}
+.quick-btn.turq{background:linear-gradient(135deg,rgba(0,212,200,0.2),rgba(0,212,200,0.08));border:1px solid rgba(0,212,200,0.25);}
+.quick-btn.coral{background:linear-gradient(135deg,rgba(255,107,107,0.2),rgba(255,107,107,0.08));border:1px solid rgba(255,107,107,0.25);}
+.quick-btn-icon{font-size:22px;}
+.quick-btn-label{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text);}
+.quick-btn-sub{font-size:11px;color:var(--muted);}
+
+/* bonfire note */
+.bonfire-note{margin:0 16px 16px;padding:16px;border-radius:18px;background:linear-gradient(135deg,rgba(244,208,63,0.12),rgba(255,107,107,0.08));border:1px solid rgba(244,208,63,0.2);}
+.bonfire-note-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--sand);margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.bonfire-note-text{font-size:12px;color:var(--muted);line-height:1.6;}
+.bonfire-note-text a{color:var(--turq);text-decoration:none;}
+
+/* LIST PAGES (things to bring + grocery) */
+.list-header{padding:20px 16px 16px;display:flex;align-items:center;gap:12px;}
+.list-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;}
+.list-add{display:flex;gap:8px;padding:0 16px;margin-bottom:16px;}
+.list-add input{flex:1;background:rgba(255,255,255,0.07);border:1px solid var(--glass-border);border-radius:12px;padding:12px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s;}
+.list-add input::placeholder{color:var(--muted);}
+.list-add input:focus{border-color:var(--turq);}
+.list-add button{background:linear-gradient(135deg,var(--turq),#00b8ad);border:none;border-radius:12px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;flex-shrink:0;}
+.list-add button:active{transform:scale(0.95);}
+.list-items{padding:0 16px;display:flex;flex-direction:column;gap:8px;}
+.list-item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:var(--glass);border:1px solid var(--glass-border);cursor:pointer;transition:all 0.2s;animation:slideIn 0.3s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+.list-item.struck{opacity:0.4;}
+.list-item.struck .item-text{text-decoration:line-through;color:var(--muted);}
+.item-check{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--glass-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;}
+.list-item.struck .item-check{background:var(--turq);border-color:var(--turq);}
+.item-text{font-size:14px;flex:1;}
+.list-empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px;}
+
+/* DRESS PAGE */
+.dress-header{padding:20px 16px 16px;}
+.dress-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;}
+.dress-sub{font-size:13px;color:var(--muted);margin-top:4px;}
+.dress-form{padding:0 16px;display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+.dress-form input{background:rgba(255,255,255,0.07);border:1px solid var(--glass-border);border-radius:12px;padding:12px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s;}
+.dress-form input::placeholder{color:var(--muted);}
+.dress-form input:focus{border-color:var(--turq);}
+.seg-group{display:flex;gap:6px;}
+.seg-btn{flex:1;padding:10px 4px;border-radius:10px;border:1px solid var(--glass-border);background:rgba(255,255,255,0.05);color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;transition:all 0.2s;text-align:center;}
+.seg-btn.active{background:rgba(0,212,200,0.15);border-color:var(--turq);color:var(--turq);}
+.dress-submit{background:linear-gradient(135deg,var(--coral),#ff4757);border:none;border-radius:14px;padding:14px;color:#fff;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.2s;letter-spacing:0.02em;}
+.dress-submit:active{transform:scale(0.98);}
+.dress-entries{padding:0 16px;display:flex;flex-direction:column;gap:10px;}
+.dress-card{padding:14px 16px;border-radius:16px;background:var(--glass);border:1px solid var(--glass-border);animation:slideIn 0.3s ease;}
+.dress-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.dress-card-day{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--turq);}
+.dress-card-time{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;}
+.time-morning{background:rgba(244,208,63,0.15);color:var(--sand);}
+.time-afternoon{background:rgba(0,212,200,0.15);color:var(--turq);}
+.time-evening{background:rgba(255,107,107,0.15);color:var(--coral);}
+.dress-card-theme{font-size:14px;color:var(--text);margin-bottom:4px;}
+.dress-card-by{font-size:11px;color:var(--muted);}
+
+/* ITINERARY PAGES */
+.itin-header{padding:20px 16px 8px;}
+.itin-day-label{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--turq);text-transform:uppercase;letter-spacing:0.1em;}
+.itin-date{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;line-height:1.1;margin-top:2px;}
+.itin-weather-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;background:rgba(255,255,255,0.07);border:1px solid var(--glass-border);font-size:12px;margin-top:8px;color:var(--muted);}
+.timeline{padding:16px 16px 0;position:relative;}
+.tl-item{display:flex;gap:14px;margin-bottom:20px;position:relative;}
+.tl-left{display:flex;flex-direction:column;align-items:center;width:36px;flex-shrink:0;}
+.tl-time{font-size:10px;color:var(--turq);font-weight:500;text-align:center;line-height:1.2;white-space:nowrap;}
+.tl-dot-wrap{display:flex;flex-direction:column;align-items:center;flex:1;}
+.tl-dot{width:10px;height:10px;border-radius:50%;background:var(--turq);box-shadow:0 0 8px rgba(0,212,200,0.5);flex-shrink:0;margin-top:2px;}
+.tl-dot.coral{background:var(--coral);box-shadow:0 0 8px rgba(255,107,107,0.5);}
+.tl-dot.sand{background:var(--sand);box-shadow:0 0 8px rgba(244,208,63,0.5);}
+.tl-line{width:1px;flex:1;background:linear-gradient(to bottom,rgba(0,212,200,0.3),transparent);min-height:20px;margin-top:4px;}
+.tl-card{flex:1;padding:14px 16px;border-radius:16px;margin-bottom:0;}
+.tl-card-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px;}
+.tl-card-body{font-size:13px;color:var(--muted);line-height:1.6;}
+.tl-tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;margin-top:6px;font-weight:500;}
+.tag-meal{background:rgba(0,212,200,0.15);color:var(--turq);}
+.tag-note{background:rgba(244,208,63,0.15);color:var(--sand);}
+.tag-age{background:rgba(255,107,107,0.15);color:var(--coral);}
+
+.status-msg{text-align:center;padding:8px;font-size:12px;color:var(--turq);opacity:0;transition:opacity 0.3s;}
+.status-msg.show{opacity:1;}
+</style>
+</head>
+<body>
+<div class="bg"><div class="wave"></div><div class="wave2"></div></div>
+
+<div class="app">
+<div class="content" id="content">
+
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <div class="home-header">
+      <div><div class="home-title">OC Trip 🌊</div><div class="home-sub">Jun 7–11 · Ocean City, MD</div></div>
+      <div class="emoji-float">🏖️</div>
+    </div>
+    <div class="weather-card glass" id="weatherCard">
+      <div class="weather-loading">Fetching weather...</div>
+    </div>
+    <div class="quick-title">Quick Access</div>
+    <div class="quick-grid">
+      <button class="quick-btn turq" onclick="goPage('page-bring')">
+        <div class="quick-btn-icon">🎒</div>
+        <div class="quick-btn-label">Things to Bring</div>
+        <div class="quick-btn-sub">Packing list</div>
+      </button>
+      <button class="quick-btn coral" onclick="goPage('page-grocery')">
+        <div class="quick-btn-icon">🛒</div>
+        <div class="quick-btn-label">Grocery List</div>
+        <div class="quick-btn-sub">What to grab</div>
+      </button>
+    </div>
+    <div class="bonfire-note">
+      <div class="bonfire-note-title">🔥 Bonfire Night — Wed 6/10</div>
+      <div class="bonfire-note-text">Book at <a href="https://www.ocbeachbonfires.com" target="_blank">ocbeachbonfires.com</a> — request 32nd or 33rd St (right in front of the hotel). They handle the permit, wood, tiki torches + s'mores kit. Start ~6:30pm for the ~8:15pm sunset. Must have a 21+ person hold the permit.</div>
+    </div>
+  </div>
+
+  <!-- THINGS TO BRING -->
+  <div class="page" id="page-bring">
+    <div class="list-header">
+      <div style="font-size:24px;">🎒</div>
+      <div class="list-title">Things to Bring</div>
+    </div>
+    <div class="list-add">
+      <input id="bring-input" placeholder="Add an item..." onkeydown="if(event.key==='Enter')addItem('bring')">
+      <button onclick="addItem('bring')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
+    <div class="list-items" id="bring-list"><div class="list-empty">No items yet — add something above</div></div>
+    <div class="status-msg" id="bring-status">Saved ✓</div>
+  </div>
+
+  <!-- GROCERY -->
+  <div class="page" id="page-grocery">
+    <div class="list-header">
+      <div style="font-size:24px;">🛒</div>
+      <div class="list-title">Grocery List</div>
+    </div>
+    <div class="list-add">
+      <input id="grocery-input" placeholder="Add an item..." onkeydown="if(event.key==='Enter')addItem('grocery')">
+      <button onclick="addItem('grocery')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
+    <div class="list-items" id="grocery-list"><div class="list-empty">No items yet — add something above</div></div>
+    <div class="status-msg" id="grocery-status">Saved ✓</div>
+  </div>
+
+  <!-- DRESS -->
+  <div class="page" id="page-dress">
+    <div class="dress-header">
+      <div class="dress-title">👗 Dress Code</div>
+      <div class="dress-sub">Request a themed look for any slot</div>
+    </div>
+    <div class="dress-form">
+      <input id="dress-name" placeholder="Your name">
+      <div class="seg-group" id="dress-day-seg">
+        <button class="seg-btn active" data-val="Sunday">Sun</button>
+        <button class="seg-btn" data-val="Monday">Mon</button>
+        <button class="seg-btn" data-val="Tuesday">Tue</button>
+        <button class="seg-btn" data-val="Wednesday">Wed</button>
+        <button class="seg-btn" data-val="Thursday">Thu</button>
+      </div>
+      <div class="seg-group" id="dress-time-seg">
+        <button class="seg-btn active" data-val="Morning">Morning</button>
+        <button class="seg-btn" data-val="Afternoon">Afternoon</button>
+        <button class="seg-btn" data-val="Evening">Evening</button>
+      </div>
+      <input id="dress-theme" placeholder="Theme (e.g. Tropical, All White, Y2K...)">
+      <button class="dress-submit" onclick="submitDress()">Submit Request ✦</button>
+    </div>
+    <div class="dress-entries" id="dress-list"><div class="list-empty">No requests yet</div></div>
+    <div class="status-msg" id="dress-status">Saved ✓</div>
+  </div>
+
+  <!-- ITINERARY DAYS -->
+  <div class="page" id="page-sun">
+    <div class="itin-header">
+      <div class="itin-day-label">Day 1 · Arrive</div>
+      <div class="itin-date">Sunday<br>June 7</div>
+      <div class="itin-weather-chip">☀️ 80°F · 15% rain</div>
+    </div>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">10am</div><div class="tl-dot-wrap"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Depart NJ</div><div class="tl-card-body">Stop at Wawa in Selbyville, DE on the way down. ~3 hrs to OC.</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">~1pm</div><div class="tl-dot-wrap"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Check in — Hilton Oceanfront Suites</div><div class="tl-card-body">32nd/33rd St & Oceanfront. Drop bags, straight to the beach.</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">Afternoon</div><div class="tl-dot-wrap"><div class="tl-dot coral"></div><div class="tl-line"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Beach — Best Weather of the Trip</div><div class="tl-card-body">80°F and sunny. Stay through golden hour and sunset. Great for photos. Bodyboard rentals on the strip.</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">Lunch</div><div class="tl-dot-wrap"><div class="tl-dot sand"></div><div class="tl-line"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Eat Out — Boardwalk</div><div class="tl-card-body">Thrasher's fries (vinegar, no ketchup — mandatory). Grab whatever else looks good on the boardwalk.</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">Dinner</div><div class="tl-dot-wrap"><div class="tl-dot sand"></div><div class="tl-line"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Eat Out — Hammerheads or Coastal Salt</div><div class="tl-card-body">Both on the boardwalk. All ages on the restaurant side. No cook-in tonight — maximize the weather.</div><div class="tl-tag tag-meal">eat out</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">Night</div><div class="tl-dot-wrap"><div class="tl-dot"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Crash Party + Board Games</div><div class="tl-card-body">Kohr Brothers soft serve. Boardwalk walk. Back at the hotel: Uno, Cards Against Humanity, Clue, Netflix games.</div><div class="tl-tag tag-age">all ages</div></div></div>
+    </div>
+  </div>
+
+  <div class="page" id="page-mon">
+    <div class="itin-header">
+      <div class="itin-day-label">Day 2 · Chill</div>
+      <div class="itin-date">Monday<br>June 8</div>
+      <div class="itin-weather-chip">☀️ 66°F · 0% rain</div>
+    </div>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">Morning</div><div class="tl-dot-wrap"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Grocery Run — Aldi</div><div class="tl-card-body">On Coastal Hwy, ~1 mile from hotel. One big haul covers the whole week. Get breakfast stuff, snacks, and all cook-in ingredients.</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">Midday</div><div class="tl-dot-wrap"><div class="tl-dot coral"></div><div class="tl-line"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Full OC Chill Day</div><div class="tl-card-body">Beach, boardwalk, arcade hop, end of boardwalk. 66°F — cooler but sunny and great for walking around.</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">Afternoon</div><div class="tl-dot-wrap"><div class="tl-dot sand"></div><div class="tl-line"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Mini Golf</div><div class="tl-card-body">Lost Treasure Golf, Old Pro Golf, or Island Golf 129th — all nearby on the strip.</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">Dinner</div><div class="tl-dot-wrap"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Cook In — Indian or Italian Night</div><div class="tl-card-body">Chicken biryani or Italian (pick whichever sounds better that night). Kitchen in the suite.</div><div class="tl-tag tag-meal">cook-in</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">Night</div><div class="tl-dot-wrap"><div class="tl-dot"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Suite Chill</div><div class="tl-card-body">Board games, Netflix games, movie night. Early-ish since Tuesday is an early sunrise.</div></div></div>
+    </div>
+  </div>
+
+  <div class="page" id="page-tue">
+    <div class="itin-header">
+      <div class="itin-day-label">Day 3 · Assateague</div>
+      <div class="itin-date">Tuesday<br>June 9</div>
+      <div class="itin-weather-chip">☀️ 66°F · 0% rain</div>
+    </div>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">Sunrise</div><div class="tl-dot-wrap"><div class="tl-dot sand"></div><div class="tl-line"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Sunrise — Hotel Beach</div><div class="tl-card-body">~5:40am right out front. Worth setting one alarm. The boardwalk is completely empty and the light is perfect for photos.</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">Morning</div><div class="tl-dot-wrap"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Lazy Morning</div><div class="tl-card-body">Sleep in after sunrise or grab breakfast. No rush until lunch.</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">Lunch</div><div class="tl-dot-wrap"><div class="tl-dot sand"></div><div class="tl-line"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Eat Out</div><div class="tl-card-body">Grab lunch somewhere in OC before heading south.</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">12:30pm</div><div class="tl-dot-wrap"><div class="tl-dot coral"></div><div class="tl-line"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Head to Assateague Island</div><div class="tl-card-body">~30 min south via Rt 50 → Rt 611 over the bridge. ~$25/car entry. Pick up a metal fire pit at Walmart in Berlin MD on the way (~$20-30).</div><div class="tl-tag tag-note">Bug spray mandatory</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">Afternoon</div><div class="tl-dot-wrap"><div class="tl-dot coral"></div><div class="tl-line"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Wild Horses + Beach + Hike</div><div class="tl-card-body">Horses roam freely — you'll see them near the parking lots. Keep distance, they will steal your food. Bike or kayak rentals available on the bay side.</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">Golden hr</div><div class="tl-dot-wrap"><div class="tl-dot sand"></div><div class="tl-line"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Contained Beach Fire + S'mores</div><div class="tl-card-body">No permit needed for a contained metal fire pit on Assateague beach. Light it up as the sun gets low. Out before park close.</div><div class="tl-tag tag-note">Park closes at dusk</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">Dinner</div><div class="tl-dot-wrap"><div class="tl-dot"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Cook In — whichever you didn't cook Monday</div><div class="tl-card-body">Indian or Italian. Chill night in after a full day out.</div><div class="tl-tag tag-meal">cook-in</div></div></div>
+    </div>
+  </div>
+
+  <div class="page" id="page-wed">
+    <div class="itin-header">
+      <div class="itin-day-label">Day 4 · Beach + Bonfire</div>
+      <div class="itin-date">Wednesday<br>June 10</div>
+      <div class="itin-weather-chip">⛅ 70°F · 20% rain</div>
+    </div>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">Morning</div><div class="tl-dot-wrap"><div class="tl-dot coral"></div><div class="tl-line"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Beach Day</div><div class="tl-card-body">70°F and warmer again. Full beach day — volleyball and spikeball on the sand.</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">Afternoon</div><div class="tl-dot-wrap"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Chill Time</div><div class="tl-card-body">Board games, Netflix games, or just relax on the balcony if anyone needs a break from the sun.</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">Dinner</div><div class="tl-dot-wrap"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Cook In — Sheet-Pan Salmon</div><div class="tl-card-body">Salmon fillets, baby potatoes, bell peppers, olive oil, garlic, lemon. One pan, 35 min, minimal cleanup.</div><div class="tl-tag tag-meal">cook-in</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">~6:30pm</div><div class="tl-dot-wrap"><div class="tl-dot sand"></div></div></div><div class="tl-card glass"><div class="tl-card-title">🔥 Bonfire Night</div><div class="tl-card-body">32nd/33rd St beach — right in front of the hotel. OC Beach Bonfires handles permit, wood, tiki torches + s'mores kit. Watch the ~8:15pm sunset from the fire. Wrap up by 10pm.</div><div class="tl-tag tag-note">Book ocbeachbonfires.com in advance</div><div class="tl-tag tag-age">21+ must hold permit</div></div></div>
+    </div>
+  </div>
+
+  <div class="page" id="page-thu">
+    <div class="itin-header">
+      <div class="itin-day-label">Day 5 · Last Day</div>
+      <div class="itin-date">Thursday<br>June 11</div>
+      <div class="itin-weather-chip">☀️ ~80°F · similar to Sunday</div>
+    </div>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">Morning</div><div class="tl-dot-wrap"><div class="tl-dot coral"></div><div class="tl-line"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Final Beach Session</div><div class="tl-card-body">Best weather since Sunday. Spikeball, volleyball, last swim. Hotel holds bags after checkout.</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">Midday</div><div class="tl-dot-wrap"><div class="tl-dot"></div><div class="tl-line"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Last Boardwalk Lap</div><div class="tl-card-body">Jolly Roger Amusement Park is 0.7 miles away if anyone wants it. One more Thrasher's fries. Leftovers or road snacks for food.</div></div></div>
+      <div class="tl-item"><div class="tl-left"><div class="tl-time">3–4pm</div><div class="tl-dot-wrap"><div class="tl-dot sand"></div></div></div><div class="tl-card glass"><div class="tl-card-title">Head Home</div><div class="tl-card-body">Pack up and leave by 3-4pm. Optional stop in Berlin MD (~10 min away) for a coffee stretch before the highway.</div></div></div>
+    </div>
+  </div>
+
+</div><!-- end content -->
+
+<!-- BOTTOM NAV -->
+<nav class="nav">
+  <button class="nav-btn active" id="nav-home" onclick="goPage('page-home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>Home</span>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-btn" id="nav-sun" onclick="goPage('page-sun')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span>Sun</span>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-btn" id="nav-mon" onclick="goPage('page-mon')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span>Mon</span>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-btn" id="nav-tue" onclick="goPage('page-tue')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span>Tue</span>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-btn" id="nav-wed" onclick="goPage('page-wed')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span>Wed</span>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-btn" id="nav-thu" onclick="goPage('page-thu')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span>Thu</span>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-btn" id="nav-dress" onclick="goPage('page-dress')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L8 7H5l-2 5h18l-2-5h-3L12 2z"/><path d="M5 12v9a1 1 0 001 1h12a1 1 0 001-1v-9"/></svg>
+    <span>Fits</span>
+    <div class="nav-dot"></div>
+  </button>
+</nav>
+</div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw8xnchw2tJZ4O2fNOokfgQ8gqrN5gztvagZqIXBJ6Tg3oNAYIWwwIIp0Qnl1cTzZcPvQ/exec';
+const pageNavMap = {
+  'page-home':'nav-home','page-sun':'nav-sun','page-mon':'nav-mon',
+  'page-tue':'nav-tue','page-wed':'nav-wed','page-thu':'nav-thu',
+  'page-bring':'nav-home','page-grocery':'nav-home','page-dress':'nav-dress'
+};
+
+function goPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const navId = pageNavMap[id];
+  if(navId) document.getElementById(navId).classList.add('active');
+  document.getElementById('content').scrollTop = 0;
+}
+
+// WEATHER
+async function loadWeather() {
+  try {
+    const pos = await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:5000}));
+    const {latitude:lat, longitude:lon} = pos.coords;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weathercode,apparent_temperature&hourly=temperature_2m,weathercode&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=1`;
+    const r = await fetch(url);
+    const d = await r.json();
+    const cur = d.current;
+    const temp = Math.round(cur.temperature_2m);
+    const feels = Math.round(cur.apparent_temperature);
+    const icon = wIcon(cur.weathercode);
+    const desc = wDesc(cur.weathercode);
+    const now = new Date();
+    const curHour = now.getHours();
+    let hourlyHTML = '';
+    for(let i=0;i<d.hourly.time.length;i++) {
+      const h = new Date(d.hourly.time[i]);
+      if(h.getHours() < curHour) continue;
+      if(hourlyHTML.split('hour-card').length > 7) break;
+      const hTemp = Math.round(d.hourly.temperature_2m[i]);
+      const hIcon = wIcon(d.hourly.weathercode[i]);
+      const label = h.getHours()===0?'12am':h.getHours()<12?h.getHours()+'am':h.getHours()===12?'12pm':(h.getHours()-12)+'pm';
+      hourlyHTML += `<div class="hour-card"><div class="hour-time">${label}</div><div class="hour-icon">${hIcon}</div><div class="hour-temp">${hTemp}°</div></div>`;
+    }
+    document.getElementById('weatherCard').innerHTML = `
+      <div class="weather-now">
+        <div><div class="weather-temp">${temp}°F</div><div class="weather-desc">${desc} · Feels ${feels}°</div><div class="weather-loc">📍 Your location</div></div>
+        <div class="weather-icon">${icon}</div>
+      </div>
+      <div class="weather-divider"></div>
+      <div class="weather-rest-title">Rest of today</div>
+      <div class="weather-hourly">${hourlyHTML}</div>`;
+  } catch(e) {
+    document.getElementById('weatherCard').innerHTML = `<div class="weather-loading">Enable location for weather ☀️</div>`;
+  }
+}
+
+function wIcon(code) {
+  if(code===0) return '☀️';
+  if(code<=2) return '⛅';
+  if(code<=3) return '☁️';
+  if(code<=49) return '🌫️';
+  if(code<=59) return '🌦️';
+  if(code<=69) return '🌧️';
+  if(code<=79) return '🌨️';
+  if(code<=82) return '🌧️';
+  if(code<=99) return '⛈️';
+  return '🌡️';
+}
+function wDesc(code) {
+  if(code===0) return 'Clear sky';
+  if(code<=2) return 'Partly cloudy';
+  if(code<=3) return 'Overcast';
+  if(code<=45) return 'Foggy';
+  if(code<=55) return 'Drizzle';
+  if(code<=65) return 'Rainy';
+  if(code<=75) return 'Snow';
+  if(code<=82) return 'Rain showers';
+  return 'Thunderstorm';
+}
+
+// LISTS
+let bringItems = [], groceryItems = [], dressItems = [];
+
+async function loadAll() {
+  if(SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
+    renderList('bring', []);
+    renderList('grocery', []);
+    renderDress([]);
+    return;
+  }
+  try {
+    const r = await fetch(SCRIPT_URL+'?action=getAll');
+    const d = await r.json();
+    bringItems = d.bring || [];
+    groceryItems = d.grocery || [];
+    dressItems = d.dress || [];
+    renderList('bring', bringItems);
+    renderList('grocery', groceryItems);
+    renderDress(dressItems);
+  } catch(e) { console.log('Sheet not connected yet'); }
+}
+
+function renderList(type, items) {
+  const el = document.getElementById(type==='bring'?'bring-list':'grocery-list');
+  if(!items.length){el.innerHTML='<div class="list-empty">No items yet — add something above</div>';return;}
+  el.innerHTML = items.map((item,i)=>`
+    <div class="list-item${item.struck==='TRUE'?' struck':''}" onclick="toggleItem('${type}',${i})">
+      <div class="item-check">${item.struck==='TRUE'?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>':''}</div>
+      <div class="item-text">${item.item}</div>
+    </div>`).join('');
+}
+
+async function addItem(type) {
+  const input = document.getElementById(type+'-input');
+  const val = input.value.trim();
+  if(!val) return;
+  input.value = '';
+  const newItem = {item: val, struck: 'FALSE'};
+  if(type==='bring') { bringItems.push(newItem); renderList('bring', bringItems); }
+  else { groceryItems.push(newItem); renderList('grocery', groceryItems); }
+  showStatus(type);
+  if(SCRIPT_URL !== 'YOUR_APPS_SCRIPT_URL_HERE') {
+    try { await fetch(SCRIPT_URL, {method:'POST', body:JSON.stringify({action:'addItem', sheet:type, item:val})}); } catch(e){}
+  }
+}
+
+async function toggleItem(type, idx) {
+  const arr = type==='bring' ? bringItems : groceryItems;
+  arr[idx].struck = arr[idx].struck==='TRUE' ? 'FALSE' : 'TRUE';
+  renderList(type, arr);
+  showStatus(type);
+  if(SCRIPT_URL !== 'YOUR_APPS_SCRIPT_URL_HERE') {
+    try { await fetch(SCRIPT_URL, {method:'POST', body:JSON.stringify({action:'toggleItem', sheet:type, id:arr[idx].id, struck:arr[idx].struck})}); } catch(e){}
+  }
+}
+
+function showStatus(type) {
+  const el = document.getElementById(type+'-status') || document.getElementById('dress-status');
+  if(!el) return;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 2000);
+}
+
+// DRESS
+let selectedDay = 'Sunday', selectedTime = 'Morning';
+document.getElementById('dress-day-seg').querySelectorAll('.seg-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.getElementById('dress-day-seg').querySelectorAll('.seg-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); selectedDay=b.dataset.val;
+  });
+});
+document.getElementById('dress-time-seg').querySelectorAll('.seg-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.getElementById('dress-time-seg').querySelectorAll('.seg-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); selectedTime=b.dataset.val;
+  });
+});
+
+async function submitDress() {
+  const name = document.getElementById('dress-name').value.trim();
+  const theme = document.getElementById('dress-theme').value.trim();
+  if(!name||!theme) return;
+  const entry = {day:selectedDay, time_of_day:selectedTime, theme, submitted_by:name};
+  dressItems.unshift(entry);
+  renderDress(dressItems);
+  document.getElementById('dress-theme').value='';
+  showStatus('dress');
+  if(SCRIPT_URL !== 'YOUR_APPS_SCRIPT_URL_HERE') {
+    try { await fetch(SCRIPT_URL, {method:'POST', body:JSON.stringify({action:'addDress', ...entry})}); } catch(e){}
+  }
+}
+
+function renderDress(items) {
+  const el = document.getElementById('dress-list');
+  if(!items.length){el.innerHTML='<div class="list-empty">No requests yet</div>';return;}
+  el.innerHTML = items.map(d=>`
+    <div class="dress-card">
+      <div class="dress-card-top">
+        <div class="dress-card-day">${d.day}</div>
+        <div class="dress-card-time time-${(d.time_of_day||'morning').toLowerCase()}">${d.time_of_day}</div>
+      </div>
+      <div class="dress-card-theme">${d.theme}</div>
+      <div class="dress-card-by">from ${d.submitted_by}</div>
+    </div>`).join('');
+}
+
+loadWeather();
+loadAll();
+</script>
+</body>
+</html>
